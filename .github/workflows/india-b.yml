@@ -1,0 +1,75 @@
+name: 2 India · Job B
+on:
+  workflow_dispatch:
+    inputs:
+      a:
+        default: '0'
+      b:
+        default: '1'
+      c:
+        default: ''
+permissions:
+  contents: read
+concurrency:
+  group: india-b
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      RUNNER_LOG: /tmp/runner.log
+      PRIVATE_REPO: saieswarnookala/sec-edgar-worker
+      JOB: india-b
+      EV_NAME: ${{ github.event_name }}
+      EV_CRON: ${{ github.event.schedule }}
+      IN_A: ${{ inputs.a }}
+      IN_B: ${{ inputs.b }}
+      IN_C: ${{ inputs.c }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: saieswarnookala/sec-edgar-worker
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: 1 install
+        shell: bash
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" india-b 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 2 install
+        shell: bash
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" india-b 2
+      - name: 3 test
+        shell: bash
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" india-b 3
+      - name: 4 run
+        env:
+          S18: ${{ secrets.S18 }}
+          S05: ${{ secrets.S05 }}
+          S17: ${{ secrets.S17 }}
+          S19: ${{ secrets.S19 }}
+          S16: ${{ secrets.S16 }}
+        shell: bash
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" india-b 4
+      - name: 5 run
+        if: inputs.a != '1' && inputs.b != '0'
+        env:
+          S16: ${{ secrets.S16 }}
+        shell: bash
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" india-b 5
+      - name: 6 save
+        if: inputs.a != '1'
+        shell: bash
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" india-b 6
+      - name: 7 log
+        if: always()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: bash "$GITHUB_WORKSPACE/.runner/save-log.sh" || true

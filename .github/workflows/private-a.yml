@@ -1,0 +1,70 @@
+name: 6 Private · Job A
+on:
+  workflow_dispatch:
+    inputs:
+      a:
+        required: true
+permissions:
+  contents: read
+concurrency: private-a
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      RUNNER_LOG: /tmp/runner.log
+      PRIVATE_REPO: saieswarnookala/sec-edgar-worker
+      JOB: private-a
+      EV_NAME: ${{ github.event_name }}
+      EV_CRON: ${{ github.event.schedule }}
+      IN_A: ${{ inputs.a }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: saieswarnookala/sec-edgar-worker
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: 1 install
+        shell: bash
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" private-a 1
+      - name: 2 run
+        id: run
+        env:
+          S11: ${{ secrets.S11 }}
+          S20: ${{ secrets.S20 }}
+          S03: ${{ secrets.S03 }}
+          S04: ${{ secrets.S04 }}
+          S15: ${{ secrets.S15 }}
+          S18: ${{ secrets.S18 }}
+          S05: ${{ secrets.S05 }}
+          S17: ${{ secrets.S17 }}
+          S19: ${{ secrets.S19 }}
+        shell: bash
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" private-a 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+        if: steps.run.outputs.o1 == '1'
+      - name: 3 run
+        if: steps.run.outputs.o1 == '1'
+        env:
+          S15: ${{ secrets.S15 }}
+        shell: bash
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" private-a 3
+      - name: 4 save
+        shell: bash
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" private-a 4
+      - name: 5 run
+        if: steps.run.outputs.o2 != '0'
+        shell: bash
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" private-a 5
+      - name: 6 log
+        if: always()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: bash "$GITHUB_WORKSPACE/.runner/save-log.sh" || true

@@ -1,40 +1,39 @@
-name: Foresight DCF (5 test companies)
+name: 5 Data · Job B
 on:
   workflow_dispatch:
 permissions:
   contents: read
-concurrency:
-  group: foresight-dcf
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
     env:
       RUNNER_LOG: /tmp/runner.log
       PRIVATE_REPO: saieswarnookala/sec-edgar-worker
-      WF: foresight-dcf
+      JOB: data-b
+      EV_NAME: ${{ github.event_name }}
+      EV_CRON: ${{ github.event.schedule }}
     steps:
       - uses: actions/checkout@v4
         with:
           repository: saieswarnookala/sec-edgar-worker
           token: ${{ secrets.PRIVATE_REPO_TOKEN }}
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-node@v4
         with:
-          python-version: '3.12'
-      - name: step 1
+          node-version: 22
+      - name: 1 test
         shell: bash
-        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" foresight-dcf 1
-      - name: step 2
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" data-b 1
+      - name: 2 run
         env:
-          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
-          APCA_API_KEY_ID: ${{ secrets.APCA_API_KEY_ID }}
-          APCA_API_SECRET_KEY: ${{ secrets.APCA_API_SECRET_KEY }}
+          S03: ${{ secrets.S03 }}
+          S04: ${{ secrets.S04 }}
         shell: bash
-        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" foresight-dcf 2
-      - name: step 3
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" data-b 2
+      - name: 3 save
+        if: always()
         shell: bash
-        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" foresight-dcf 3
-      - name: save log
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" data-b 3
+      - name: 4 log
         if: always()
         shell: bash
         env:

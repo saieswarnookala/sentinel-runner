@@ -1,15 +1,19 @@
-name: Build India data
+name: 5 Data · Job H
 on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency: data-h
 jobs:
   run:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     env:
       RUNNER_LOG: /tmp/runner.log
       PRIVATE_REPO: saieswarnookala/sec-edgar-worker
-      WF: india
+      JOB: data-h
+      EV_NAME: ${{ github.event_name }}
+      EV_CRON: ${{ github.event.schedule }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -18,16 +22,23 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: step 1
-        env:
-          ALPHAVANTAGE_KEY: ${{ secrets.ALPHAVANTAGE_KEY }}
+      - name: 1 test
         shell: bash
-        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" india 1
-      - name: step 2
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" data-h 1
+      - name: 2 run
+        env:
+          GITHUB_TOKEN_: ${{ secrets.GITHUB_TOKEN }}
+          S02: ${{ secrets.S02 }}
+          S13: ${{ secrets.S13 }}
+          S24: ${{ secrets.S24 }}
+          S25: ${{ secrets.S25 }}
+        shell: bash
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" data-h 2
+      - name: 3 save
         if: always()
         shell: bash
-        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" india 2
-      - name: save log
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" data-h 3
+      - name: 4 log
         if: always()
         shell: bash
         env:
