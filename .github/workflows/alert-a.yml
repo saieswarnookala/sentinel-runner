@@ -39,6 +39,7 @@ jobs:
         env:
           S03: ${{ secrets.S03 }}
           S04: ${{ secrets.S04 }}
+          S13: ${{ secrets.S13 }}
           S22: ${{ secrets.S22 }}
         shell: bash
         run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" alert-a 2
