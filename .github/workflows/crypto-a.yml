@@ -1,5 +1,7 @@
 name: 3 Crypto · Job A
 on:
+  schedule:
+    - cron: '30 22 * * 1-5'
   workflow_dispatch:
     inputs:
       a:
