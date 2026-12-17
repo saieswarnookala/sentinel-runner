@@ -1,17 +1,17 @@
-name: Crypto paper bot
+name: 3 Crypto · Job A
 on:
   workflow_dispatch:
     inputs:
-      dry_run:
+      a:
         default: '0'
-      notify:
+      b:
         default: '1'
-      mode:
+      c:
         default: ''
 permissions:
   contents: read
 concurrency:
-  group: paper-crypto
+  group: crypto-a
   cancel-in-progress: false
 jobs:
   run:
@@ -20,7 +20,12 @@ jobs:
     env:
       RUNNER_LOG: /tmp/runner.log
       PRIVATE_REPO: saieswarnookala/sec-edgar-worker
-      WF: paper-crypto
+      JOB: crypto-a
+      EV_NAME: ${{ github.event_name }}
+      EV_CRON: ${{ github.event.schedule }}
+      IN_A: ${{ inputs.a }}
+      IN_B: ${{ inputs.b }}
+      IN_C: ${{ inputs.c }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -29,27 +34,22 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: step 1
+      - name: 1 install
         shell: bash
-        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" paper-crypto 1
-      - name: step 2
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" crypto-a 1
+      - name: 2 test
         shell: bash
-        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" paper-crypto 2
-      - name: step 3
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" crypto-a 2
+      - name: 3 run
         env:
-          NTFY_TOPIC_CRYPTO: ${{ secrets.NTFY_TOPIC_CRYPTO }}
-          NO_SAVE: ${{ inputs.dry_run == '1' && '1' || '' }}
-          NO_NOTIFY: ${{ (inputs.dry_run == '1' || inputs.notify == '0') && '1' || '' }}
-          MODE: ${{ inputs.mode }}
+          S14: ${{ secrets.S14 }}
         shell: bash
-        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" paper-crypto 3
-      - name: step 4
-        if: inputs.dry_run != '1'
-        env:
-          RX_1: ${{ inputs.mode }}
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" crypto-a 3
+      - name: 4 save
+        if: inputs.a != '1'
         shell: bash
-        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" paper-crypto 4
-      - name: save log
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" crypto-a 4
+      - name: 5 log
         if: always()
         shell: bash
         env:

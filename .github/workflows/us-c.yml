@@ -1,12 +1,12 @@
-name: "Paper bot 22: live mirror (the live dip bot's own code on a paper account)"
+name: 1 US · Job C
 on:
   workflow_dispatch:
     inputs:
-      cmd:
+      a:
         default: auto
 permissions:
   contents: read
-concurrency: live-mirror
+concurrency: us-c
 jobs:
   run:
     runs-on: ubuntu-latest
@@ -14,7 +14,10 @@ jobs:
     env:
       RUNNER_LOG: /tmp/runner.log
       PRIVATE_REPO: saieswarnookala/sec-edgar-worker
-      WF: paper-live-mirror
+      JOB: us-c
+      EV_NAME: ${{ github.event_name }}
+      EV_CRON: ${{ github.event.schedule }}
+      IN_A: ${{ inputs.a }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -23,25 +26,24 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: step 1
+      - name: 1 install
         shell: bash
-        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" paper-live-mirror 1
-      - name: step 2
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" us-c 1
+      - name: 2 test
         shell: bash
-        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" paper-live-mirror 2
-      - name: step 3
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" us-c 2
+      - name: 3 run
         env:
-          APCA_API_KEY_ID: ${{ secrets.APCA_API_KEY_ID }}
-          APCA_API_SECRET_KEY: ${{ secrets.APCA_API_SECRET_KEY }}
-          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
-          RX_1: ${{ inputs.cmd || 'auto' }}
+          S03: ${{ secrets.S03 }}
+          S04: ${{ secrets.S04 }}
+          S20: ${{ secrets.S20 }}
         shell: bash
-        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" paper-live-mirror 3
-      - name: step 4
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" us-c 3
+      - name: 4 save
         if: always()
         shell: bash
-        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" paper-live-mirror 4
-      - name: save log
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" us-c 4
+      - name: 5 log
         if: always()
         shell: bash
         env:

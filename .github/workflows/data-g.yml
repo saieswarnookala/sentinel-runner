@@ -1,15 +1,19 @@
-name: Build long history
+name: 5 Data · Job G
 on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency: data-g
 jobs:
   run:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     env:
       RUNNER_LOG: /tmp/runner.log
       PRIVATE_REPO: saieswarnookala/sec-edgar-worker
-      WF: history
+      JOB: data-g
+      EV_NAME: ${{ github.event_name }}
+      EV_CRON: ${{ github.event.schedule }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -18,16 +22,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: step 1
+      - name: 1 run
         env:
-          ALPHAVANTAGE_KEY: ${{ secrets.ALPHAVANTAGE_KEY }}
+          S03: ${{ secrets.S03 }}
+          S04: ${{ secrets.S04 }}
         shell: bash
-        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" history 1
-      - name: step 2
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" data-g 1
+      - name: 2 save
         if: always()
         shell: bash
-        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" history 2
-      - name: save log
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" data-g 2
+      - name: 3 log
         if: always()
         shell: bash
         env:

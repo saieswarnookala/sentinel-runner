@@ -1,17 +1,29 @@
-name: Idea Scout
+name: 1 US · Job B
 on:
   workflow_dispatch:
+    inputs:
+      a:
+        default: '1'
+      b:
+        default: ''
+      c:
+        default: ''
 permissions:
   contents: read
-concurrency: idea-scout
+concurrency: us-b
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     env:
       RUNNER_LOG: /tmp/runner.log
       PRIVATE_REPO: saieswarnookala/sec-edgar-worker
-      WF: idea-scout
+      JOB: us-b
+      EV_NAME: ${{ github.event_name }}
+      EV_CRON: ${{ github.event.schedule }}
+      IN_A: ${{ inputs.a }}
+      IN_B: ${{ inputs.b }}
+      IN_C: ${{ inputs.c }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -20,23 +32,21 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: step 1
+      - name: 1 test
         shell: bash
-        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" idea-scout 1
-      - name: step 2
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" us-b 1
+      - name: 2 run
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          S03: ${{ secrets.S03 }}
+          S04: ${{ secrets.S04 }}
+          S20: ${{ secrets.S20 }}
         shell: bash
-        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" idea-scout 2
-      - name: step 3
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" us-b 2
+      - name: 3 save
         if: always()
         shell: bash
-        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" idea-scout 3
-      - name: save log
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" us-b 3
+      - name: 4 log
         if: always()
         shell: bash
         env:

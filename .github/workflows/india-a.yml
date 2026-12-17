@@ -1,17 +1,17 @@
-name: India bot (before close + morning status)
+name: 2 India · Job A
 on:
   workflow_dispatch:
     inputs:
-      bot:
+      a:
         default: B
-      force:
+      b:
         default: ''
-      notify:
+      c:
         default: no
 permissions:
   contents: read
 concurrency:
-  group: india-bots
+  group: india-a
   cancel-in-progress: false
 jobs:
   run:
@@ -20,7 +20,12 @@ jobs:
     env:
       RUNNER_LOG: /tmp/runner.log
       PRIVATE_REPO: saieswarnookala/sec-edgar-worker
-      WF: paper-india
+      JOB: india-a
+      EV_NAME: ${{ github.event_name }}
+      EV_CRON: ${{ github.event.schedule }}
+      IN_A: ${{ inputs.a }}
+      IN_B: ${{ inputs.b }}
+      IN_C: ${{ inputs.c }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -29,21 +34,18 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: step 1
+      - name: 1 install
         shell: bash
-        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" paper-india 1
-      - name: step 2
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" india-a 1
+      - name: 2 run
         env:
-          MODE: ${{ github.event_name == 'schedule' && (github.event.schedule == '45 2 * * 1-5' && 'morning' || 'close') || (inputs.bot == 'morning' && 'morning' || (inputs.bot == 'A' && 'open' || 'close')) }}
-          FORCE: ${{ inputs.force }}
-          NO_NOTIFY: ${{ inputs.notify == 'force' && '' || '1' }}
-          NTFY_TOPIC_INDIA: ${{ secrets.NTFY_TOPIC_INDIA }}
+          S16: ${{ secrets.S16 }}
         shell: bash
-        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" paper-india 2
-      - name: step 3
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" india-a 2
+      - name: 3 save
         shell: bash
-        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" paper-india 3
-      - name: save log
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" india-a 3
+      - name: 4 log
         if: always()
         shell: bash
         env:

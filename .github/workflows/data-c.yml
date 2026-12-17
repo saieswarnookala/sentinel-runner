@@ -1,20 +1,17 @@
-name: Paper trade earnings drift
+name: 5 Data · Job C
 on:
   workflow_dispatch:
-    inputs:
-      dry_run:
-        default: '0'
 permissions:
   contents: read
-concurrency: paper-drift
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
     env:
       RUNNER_LOG: /tmp/runner.log
       PRIVATE_REPO: saieswarnookala/sec-edgar-worker
-      WF: paper-drift
+      JOB: data-c
+      EV_NAME: ${{ github.event_name }}
+      EV_CRON: ${{ github.event.schedule }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -23,22 +20,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: step 1
-        shell: bash
-        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" paper-drift 1
-      - name: step 2
+      - name: 1 run
         env:
-          APCA_API_KEY_ID: ${{ secrets.APCA_API_KEY_ID }}
-          APCA_API_SECRET_KEY: ${{ secrets.APCA_API_SECRET_KEY }}
-          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
-          DRY_RUN: ${{ inputs.dry_run || '0' }}
+          S01: ${{ secrets.S01 }}
         shell: bash
-        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" paper-drift 2
-      - name: step 3
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" data-c 1
+      - name: 2 save
         if: always()
         shell: bash
-        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" paper-drift 3
-      - name: save log
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" data-c 2
+      - name: 3 log
         if: always()
         shell: bash
         env:

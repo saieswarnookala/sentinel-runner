@@ -1,0 +1,64 @@
+name: 7 Site · Deploy
+on:
+  workflow_run:
+    workflows:
+      - 5 Data · Job A
+      - 5 Data · Job B
+      - 5 Data · Job C
+      - 5 Data · Job D
+      - 2 India · Job B
+      - 5 Data · Job E
+      - 3 Crypto · Job A
+      - 6 Private · Job A
+      - 5 Data · Job F
+    types: [completed]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: site-deploy
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    env:
+      RUNNER_LOG: /tmp/runner.log
+      PRIVATE_REPO: saieswarnookala/sec-edgar-worker
+      JOB: site-deploy
+      EV_NAME: ${{ github.event_name }}
+      EV_CRON: ${{ github.event.schedule }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          repository: saieswarnookala/sec-edgar-worker
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 1 test
+        shell: bash
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" site-deploy 1
+      - name: 2 run
+        shell: bash
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" site-deploy 2
+      - name: 3 run
+        env:
+          S06: ${{ secrets.S06 }}
+          S05: ${{ secrets.S05 }}
+          S21: ${{ secrets.S21 }}
+          S20: ${{ secrets.S20 }}
+          S03: ${{ secrets.S03 }}
+          S04: ${{ secrets.S04 }}
+          S10: ${{ secrets.S10 }}
+          S12: ${{ secrets.S12 }}
+        shell: bash
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" site-deploy 3
+      - name: 4 log
+        if: always()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: bash "$GITHUB_WORKSPACE/.runner/save-log.sh" || true

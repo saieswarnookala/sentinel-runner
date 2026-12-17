@@ -1,14 +1,14 @@
-name: Paper trade dip + Clear Leader parking
+name: 1 US · Job A
 on:
   workflow_dispatch:
     inputs:
-      dry_run:
+      a:
         default: '1'
-      force:
+      b:
         default: '0'
 permissions:
   contents: read
-concurrency: paper-dip
+concurrency: us-a
 jobs:
   run:
     runs-on: ubuntu-latest
@@ -16,7 +16,11 @@ jobs:
     env:
       RUNNER_LOG: /tmp/runner.log
       PRIVATE_REPO: saieswarnookala/sec-edgar-worker
-      WF: paper-dip
+      JOB: us-a
+      EV_NAME: ${{ github.event_name }}
+      EV_CRON: ${{ github.event.schedule }}
+      IN_A: ${{ inputs.a }}
+      IN_B: ${{ inputs.b }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -25,24 +29,22 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: step 1
+      - name: 1 test
         shell: bash
-        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" paper-dip 1
-      - name: step 2
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" us-a 1
+      - name: 2 run
         env:
-          DIP_KEY_ID: ${{ secrets.DIP_KEY_ID }}
-          DIP_SECRET_KEY: ${{ secrets.DIP_SECRET_KEY }}
-          APCA_API_KEY_ID: ${{ secrets.APCA_API_KEY_ID }}
-          APCA_API_SECRET_KEY: ${{ secrets.APCA_API_SECRET_KEY }}
-          DRY_RUN: ${{ inputs.dry_run || '0' }}
-          FORCE: ${{ inputs.force || '0' }}
+          S08: ${{ secrets.S08 }}
+          S09: ${{ secrets.S09 }}
+          S03: ${{ secrets.S03 }}
+          S04: ${{ secrets.S04 }}
         shell: bash
-        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" paper-dip 2
-      - name: step 3
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" us-a 2
+      - name: 3 save
         if: always()
         shell: bash
-        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" paper-dip 3
-      - name: save log
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" us-a 3
+      - name: 4 log
         if: always()
         shell: bash
         env:

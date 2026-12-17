@@ -1,15 +1,13 @@
-name: Clear leader Slack alert
+name: 4 Alert · Job A
 on:
   workflow_dispatch:
     inputs:
-      mode:
-        type: choice
+      a:
         default: test
-        options: [test, auto]
 permissions:
   contents: read
 concurrency:
-  group: clear-leader-alert
+  group: alert-a
   cancel-in-progress: false
 jobs:
   run:
@@ -17,7 +15,10 @@ jobs:
     env:
       RUNNER_LOG: /tmp/runner.log
       PRIVATE_REPO: saieswarnookala/sec-edgar-worker
-      WF: clear-leader-alert
+      JOB: alert-a
+      EV_NAME: ${{ github.event_name }}
+      EV_CRON: ${{ github.event.schedule }}
+      IN_A: ${{ inputs.a }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -26,21 +27,20 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: step 1
+      - name: 1 test
         shell: bash
-        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" clear-leader-alert 1
-      - name: step 2
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" alert-a 1
+      - name: 2 run
         env:
-          APCA_API_KEY_ID: ${{ secrets.APCA_API_KEY_ID }}
-          APCA_API_SECRET_KEY: ${{ secrets.APCA_API_SECRET_KEY }}
-          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
-          RX_1: ${{ github.event.inputs.mode || 'auto' }}
+          S03: ${{ secrets.S03 }}
+          S04: ${{ secrets.S04 }}
+          S22: ${{ secrets.S22 }}
         shell: bash
-        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" clear-leader-alert 2
-      - name: step 3
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" alert-a 2
+      - name: 3 save
         shell: bash
-        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" clear-leader-alert 3
-      - name: save log
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" alert-a 3
+      - name: 4 log
         if: always()
         shell: bash
         env:

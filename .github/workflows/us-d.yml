@@ -1,15 +1,23 @@
-name: Build screener
+name: 1 US · Job D
 on:
   workflow_dispatch:
+    inputs:
+      a:
+        default: '0'
 permissions:
   contents: read
+concurrency: us-d
 jobs:
   run:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     env:
       RUNNER_LOG: /tmp/runner.log
       PRIVATE_REPO: saieswarnookala/sec-edgar-worker
-      WF: screen
+      JOB: us-d
+      EV_NAME: ${{ github.event_name }}
+      EV_CRON: ${{ github.event.schedule }}
+      IN_A: ${{ inputs.a }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -18,15 +26,21 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: step 1
+      - name: 1 test
+        shell: bash
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" us-d 1
+      - name: 2 run
         env:
-          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+          S03: ${{ secrets.S03 }}
+          S04: ${{ secrets.S04 }}
+          S20: ${{ secrets.S20 }}
         shell: bash
-        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" screen 1
-      - name: step 2
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" us-d 2
+      - name: 3 save
+        if: always()
         shell: bash
-        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" screen 2
-      - name: save log
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" us-d 3
+      - name: 4 log
         if: always()
         shell: bash
         env:
