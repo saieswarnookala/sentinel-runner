@@ -1,5 +1,7 @@
 name: 5 Data · Job F
 on:
+  schedule:
+    - cron: '37 14 * * 6'
   workflow_dispatch:
 permissions:
   contents: read

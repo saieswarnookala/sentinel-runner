@@ -1,5 +1,8 @@
 name: 2 India · Job A
 on:
+  schedule:
+    - cron: '30 9 * * 1-5'
+    - cron: '45 2 * * 1-5'
   workflow_dispatch:
     inputs:
       a:

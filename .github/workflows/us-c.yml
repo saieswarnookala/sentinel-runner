@@ -1,5 +1,7 @@
 name: 1 US · Job C
 on:
+  schedule:
+    - cron: '50 21,23 * * 1-5'
   workflow_dispatch:
     inputs:
       a:

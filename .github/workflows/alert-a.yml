@@ -1,5 +1,10 @@
 name: 4 Alert · Job A
 on:
+  schedule:
+    - cron: '5 19 25-31 * *'
+    - cron: '5 20 25-31 * *'
+    - cron: '30 21 25-31 * *'
+    - cron: '30 22 25-31 * *'
   workflow_dispatch:
     inputs:
       a:
