@@ -1,0 +1,38 @@
+name: AMFI large/mid/small cap list
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      RUNNER_LOG: /tmp/runner.log
+      PRIVATE_REPO: saieswarnookala/sec-edgar-worker
+      WF: amfi-caps
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: saieswarnookala/sec-edgar-worker
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: step 1
+        shell: bash
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" amfi-caps 1
+      - name: step 2
+        shell: bash
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" amfi-caps 2
+      - name: step 3
+        shell: bash
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" amfi-caps 3
+      - name: save log
+        if: always()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: bash "$GITHUB_WORKSPACE/.runner/save-log.sh" || true

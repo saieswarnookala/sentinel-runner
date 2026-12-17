@@ -1,0 +1,52 @@
+name: Paper trade dip + Clear Leader parking
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        default: '1'
+      force:
+        default: '0'
+permissions:
+  contents: read
+concurrency: paper-dip
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      RUNNER_LOG: /tmp/runner.log
+      PRIVATE_REPO: saieswarnookala/sec-edgar-worker
+      WF: paper-dip
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: saieswarnookala/sec-edgar-worker
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: step 1
+        shell: bash
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" paper-dip 1
+      - name: step 2
+        env:
+          DIP_KEY_ID: ${{ secrets.DIP_KEY_ID }}
+          DIP_SECRET_KEY: ${{ secrets.DIP_SECRET_KEY }}
+          APCA_API_KEY_ID: ${{ secrets.APCA_API_KEY_ID }}
+          APCA_API_SECRET_KEY: ${{ secrets.APCA_API_SECRET_KEY }}
+          DRY_RUN: ${{ inputs.dry_run || '0' }}
+          FORCE: ${{ inputs.force || '0' }}
+        shell: bash
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" paper-dip 2
+      - name: step 3
+        if: always()
+        shell: bash
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" paper-dip 3
+      - name: save log
+        if: always()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: bash "$GITHUB_WORKSPACE/.runner/save-log.sh" || true

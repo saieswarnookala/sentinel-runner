@@ -1,0 +1,44 @@
+name: Foresight DCF (5 test companies)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: foresight-dcf
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      RUNNER_LOG: /tmp/runner.log
+      PRIVATE_REPO: saieswarnookala/sec-edgar-worker
+      WF: foresight-dcf
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: saieswarnookala/sec-edgar-worker
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: step 1
+        shell: bash
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" foresight-dcf 1
+      - name: step 2
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+          APCA_API_KEY_ID: ${{ secrets.APCA_API_KEY_ID }}
+          APCA_API_SECRET_KEY: ${{ secrets.APCA_API_SECRET_KEY }}
+        shell: bash
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" foresight-dcf 2
+      - name: step 3
+        shell: bash
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" foresight-dcf 3
+      - name: save log
+        if: always()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: bash "$GITHUB_WORKSPACE/.runner/save-log.sh" || true

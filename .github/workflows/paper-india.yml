@@ -1,0 +1,53 @@
+name: India bot (before close + morning status)
+on:
+  workflow_dispatch:
+    inputs:
+      bot:
+        default: B
+      force:
+        default: ''
+      notify:
+        default: no
+permissions:
+  contents: read
+concurrency:
+  group: india-bots
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      RUNNER_LOG: /tmp/runner.log
+      PRIVATE_REPO: saieswarnookala/sec-edgar-worker
+      WF: paper-india
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: saieswarnookala/sec-edgar-worker
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: step 1
+        shell: bash
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" paper-india 1
+      - name: step 2
+        env:
+          MODE: ${{ github.event_name == 'schedule' && (github.event.schedule == '45 2 * * 1-5' && 'morning' || 'close') || (inputs.bot == 'morning' && 'morning' || (inputs.bot == 'A' && 'open' || 'close')) }}
+          FORCE: ${{ inputs.force }}
+          NO_NOTIFY: ${{ inputs.notify == 'force' && '' || '1' }}
+          NTFY_TOPIC_INDIA: ${{ secrets.NTFY_TOPIC_INDIA }}
+        shell: bash
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" paper-india 2
+      - name: step 3
+        shell: bash
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" paper-india 3
+      - name: save log
+        if: always()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: bash "$GITHUB_WORKSPACE/.runner/save-log.sh" || true

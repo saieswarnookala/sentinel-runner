@@ -1,0 +1,51 @@
+name: "Paper bot 22: live mirror (the live dip bot's own code on a paper account)"
+on:
+  workflow_dispatch:
+    inputs:
+      cmd:
+        default: auto
+permissions:
+  contents: read
+concurrency: live-mirror
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      RUNNER_LOG: /tmp/runner.log
+      PRIVATE_REPO: saieswarnookala/sec-edgar-worker
+      WF: paper-live-mirror
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: saieswarnookala/sec-edgar-worker
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: step 1
+        shell: bash
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" paper-live-mirror 1
+      - name: step 2
+        shell: bash
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" paper-live-mirror 2
+      - name: step 3
+        env:
+          APCA_API_KEY_ID: ${{ secrets.APCA_API_KEY_ID }}
+          APCA_API_SECRET_KEY: ${{ secrets.APCA_API_SECRET_KEY }}
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+          RX_1: ${{ inputs.cmd || 'auto' }}
+        shell: bash
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" paper-live-mirror 3
+      - name: step 4
+        if: always()
+        shell: bash
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" paper-live-mirror 4
+      - name: save log
+        if: always()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: bash "$GITHUB_WORKSPACE/.runner/save-log.sh" || true
