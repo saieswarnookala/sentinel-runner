@@ -1,7 +1,5 @@
 name: 5 Data · Job C
 on:
-  schedule:
-    - cron: '30 22 1 * *'
   workflow_dispatch:
 permissions:
   contents: read
