@@ -1,0 +1,46 @@
+name: Idea Scout
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: idea-scout
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      RUNNER_LOG: /tmp/runner.log
+      PRIVATE_REPO: saieswarnookala/sec-edgar-worker
+      WF: idea-scout
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: saieswarnookala/sec-edgar-worker
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: step 1
+        shell: bash
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" idea-scout 1
+      - name: step 2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        shell: bash
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" idea-scout 2
+      - name: step 3
+        if: always()
+        shell: bash
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" idea-scout 3
+      - name: save log
+        if: always()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: bash "$GITHUB_WORKSPACE/.runner/save-log.sh" || true

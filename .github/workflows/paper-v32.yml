@@ -1,0 +1,54 @@
+name: 'Paper bots 12 + 19: Dip bot v3.2 and v3.3 (intraday checks)'
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        default: '1'
+      phase:
+        default: ''
+      v33_test_syms:
+        default: ''
+permissions:
+  contents: read
+concurrency: paper-v32
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      RUNNER_LOG: /tmp/runner.log
+      PRIVATE_REPO: saieswarnookala/sec-edgar-worker
+      WF: paper-v32
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: saieswarnookala/sec-edgar-worker
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: step 1
+        shell: bash
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" paper-v32 1
+      - name: step 2
+        env:
+          APCA_API_KEY_ID: ${{ secrets.APCA_API_KEY_ID }}
+          APCA_API_SECRET_KEY: ${{ secrets.APCA_API_SECRET_KEY }}
+          DRY_RUN: ${{ inputs.dry_run || '0' }}
+          PHASE: ${{ inputs.phase || '' }}
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+          V33_TEST_SYMS: ${{ inputs.v33_test_syms || '' }}
+        shell: bash
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" paper-v32 2
+      - name: step 3
+        if: always()
+        shell: bash
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" paper-v32 3
+      - name: save log
+        if: always()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: bash "$GITHUB_WORKSPACE/.runner/save-log.sh" || true

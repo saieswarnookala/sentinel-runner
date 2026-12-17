@@ -1,0 +1,73 @@
+name: India momentum paper bot
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        default: '0'
+      notify:
+        default: '1'
+      card:
+        default: ''
+permissions:
+  contents: read
+concurrency:
+  group: india-mom
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      RUNNER_LOG: /tmp/runner.log
+      PRIVATE_REPO: saieswarnookala/sec-edgar-worker
+      WF: paper-india-mom
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: saieswarnookala/sec-edgar-worker
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: step 1
+        shell: bash
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" paper-india-mom 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: step 2
+        shell: bash
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" paper-india-mom 2
+      - name: step 3
+        shell: bash
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" paper-india-mom 3
+      - name: step 4
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          NTFY_TOPIC_INDIA: ${{ secrets.NTFY_TOPIC_INDIA }}
+          NO_SAVE: ${{ inputs.dry_run == '1' && '1' || '' }}
+          NO_NOTIFY: ${{ (inputs.dry_run == '1' || inputs.notify == '0') && '1' || '' }}
+        shell: bash
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" paper-india-mom 4
+      - name: step 5
+        if: inputs.dry_run != '1' && inputs.notify != '0'
+        env:
+          NTFY_TOPIC_INDIA: ${{ secrets.NTFY_TOPIC_INDIA }}
+          FORCE: ${{ inputs.card == 'force' && '1' || '' }}
+        shell: bash
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" paper-india-mom 5
+      - name: step 6
+        if: inputs.dry_run != '1'
+        shell: bash
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" paper-india-mom 6
+      - name: save log
+        if: always()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: bash "$GITHUB_WORKSPACE/.runner/save-log.sh" || true
