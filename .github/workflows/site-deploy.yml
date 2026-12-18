@@ -11,6 +11,7 @@ on:
       - 3 Crypto · Job A
       - 6 Private · Job A
       - 5 Data · Job F
+      - 5 Data · Job I
     types:
       - completed
   workflow_dispatch:

@@ -1,0 +1,44 @@
+name: 5 Data · Job I
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: data-i
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      RUNNER_LOG: /tmp/runner.log
+      PRIVATE_REPO: saieswarnookala/sec-edgar-worker
+      JOB: data-i
+      EV_NAME: ${{ github.event_name }}
+      EV_CRON: ${{ github.event.schedule }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: saieswarnookala/sec-edgar-worker
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: 1 run
+        shell: bash
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" data-i 1
+      - name: 2 run
+        env:
+          S13: ${{ secrets.S13 }}
+        shell: bash
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" data-i 2
+      - name: 3 save
+        if: always()
+        shell: bash
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" data-i 3
+      - name: 4 log
+        if: always()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: bash "$GITHUB_WORKSPACE/.runner/save-log.sh" || true
