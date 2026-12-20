@@ -1,0 +1,49 @@
+name: 1 US · Job E
+on:
+  schedule:
+    - cron: '15 22 24-31 12 *'
+    - cron: '15 22 1-20 1 *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: us-e
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      RUNNER_LOG: /tmp/runner.log
+      PRIVATE_REPO: saieswarnookala/sec-edgar-worker
+      JOB: us-e
+      EV_NAME: ${{ github.event_name }}
+      EV_CRON: ${{ github.event.schedule }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: saieswarnookala/sec-edgar-worker
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: 1 test
+        shell: bash
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" us-e 1
+      - name: 2 run
+        env:
+          S03: ${{ secrets.S03 }}
+          S04: ${{ secrets.S04 }}
+          S13: ${{ secrets.S13 }}
+        shell: bash
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" us-e 2
+      - name: 3 save
+        if: always()
+        shell: bash
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" us-e 3
+      - name: 4 log
+        if: always()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: bash "$GITHUB_WORKSPACE/.runner/save-log.sh" || true
