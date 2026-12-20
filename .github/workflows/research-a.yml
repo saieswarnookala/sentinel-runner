@@ -1,0 +1,49 @@
+name: 6 Research · Job A
+on:
+  workflow_dispatch:
+    inputs:
+      a:
+        default: ''
+permissions:
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      RUNNER_LOG: /tmp/runner.log
+      PRIVATE_REPO: saieswarnookala/sec-edgar-worker
+      JOB: research-a
+      EV_NAME: ${{ github.event_name }}
+      EV_CRON: ${{ github.event.schedule }}
+      IN_A: ${{ inputs.a }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: saieswarnookala/sec-edgar-worker
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: 1 install
+        shell: bash
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" research-a 1
+      - name: 2 run
+        env:
+          S18: ${{ secrets.S18 }}
+          S05: ${{ secrets.S05 }}
+          S17: ${{ secrets.S17 }}
+          S19: ${{ secrets.S19 }}
+        shell: bash
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" research-a 2
+      - name: 3 run
+        shell: bash
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" research-a 3
+      - name: 4 log
+        if: always()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: bash "$GITHUB_WORKSPACE/.runner/save-log.sh" || true
