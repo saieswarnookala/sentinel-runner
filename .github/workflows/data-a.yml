@@ -30,7 +30,12 @@ jobs:
       - name: 2 save
         shell: bash
         run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" data-a 2
-      - name: 3 log
+      - name: 3 run
+        env:
+          S13: ${{ secrets.S13 }}
+        shell: bash
+        run: bash "$GITHUB_WORKSPACE/.runner/run-step.sh" data-a 3
+      - name: 4 log
         if: always()
         shell: bash
         env:
